@@ -227,7 +227,7 @@ CI (GitHub Actions) runs the server tests and builds the client on every push.
 
 ## AI development experience (Code0)
 
-I used the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) during development. For each task below: what I asked it, how it helped, what I verified myself, and the outcome.
+I have not yet run the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) on this repository, so I am not claiming any results from it. Once I have, each task will be logged here with what I asked it, how it helped, what I verified myself, and the outcome.
 
 _The detailed log of 3 to 5 Code0 tasks (what I asked, how it helped, what I verified myself, and the outcome) is being added and will be committed shortly._
 
