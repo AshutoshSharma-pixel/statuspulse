@@ -8,7 +8,23 @@ StatusPulse watches your websites and APIs. It checks each one on a schedule, op
 
 ## Screenshots
 
-_Screenshots of the dashboard, monitor detail, incidents and public status page are being added to a `docs/` folder._
+_Rendered from the real React UI with seeded demo data (including one simulated outage), so every state is visible at once._
+
+**Dashboard**
+
+![Dashboard](docs/dashboard.png)
+
+**Monitor detail** (response-time chart, failed checks in red, incident history)
+
+![Monitor detail](docs/monitor-detail.png)
+
+**Incidents** (opened and resolved automatically)
+
+![Incidents](docs/incidents.png)
+
+**Public status page** (never shows URLs or emails)
+
+![Public status page](docs/status-page.png)
 
 ## Features
 
@@ -128,7 +144,7 @@ cp server/.env.example server/.env
 **Option 1: local development** (two terminals)
 
 ```bash
-npm run dev:server           # API on http://localhost:5000
+npm run dev:server           # API on http://localhost:5001
 npm run dev:client           # app on http://localhost:5173
 ```
 

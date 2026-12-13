@@ -30,6 +30,12 @@ export const formatPercent = (n) => (n == null ? '-' : `${n}%`);
 
 export const formatInterval = (seconds) => {
   if (seconds < 60) return `${seconds}s`;
-  if (seconds < 3600) return `${seconds / 60}m`;
-  return `${seconds / 3600}h`;
+  if (seconds < 3600) {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return s ? `${m}m ${s}s` : `${m}m`;
+  }
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  return m ? `${h}h ${m}m` : `${h}h`;
 };

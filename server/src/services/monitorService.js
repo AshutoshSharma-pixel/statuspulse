@@ -80,4 +80,4 @@ async function runCheck(monitor) {
   return { result, monitor: updated };
 }
 
-module.exports = { recordResult, runCheck };
+module.exports = { recordResult, runCheck, resolveOpenIncident };

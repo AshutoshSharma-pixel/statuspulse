@@ -5,7 +5,7 @@ const config = require('../config/env');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const { uptimeByMonitor, DAY_MS } = require('../services/statsService');
-const { runCheck } = require('../services/monitorService');
+const { runCheck, resolveOpenIncident } = require('../services/monitorService');
 
 const EDITABLE = [
   'name',
@@ -76,9 +76,18 @@ exports.update = asyncHandler(async (req, res) => {
   if (changes.url && changes.url !== monitor.url) {
     monitor.consecutiveFailures = 0;
     monitor.status = 'unknown';
+    // An incident about the old target must not stay open (or be "resolved" by the new one).
+    await resolveOpenIncident(monitor._id, new Date());
   }
   // Resuming a paused monitor should check promptly.
   if (changes.active === true && !monitor.active) monitor.nextCheckAt = new Date();
+  // A new interval (or target) must not wait out the old schedule: check right away.
+  if (
+    (changes.intervalSeconds !== undefined && changes.intervalSeconds !== monitor.intervalSeconds) ||
+    (changes.url && changes.url !== monitor.url)
+  ) {
+    monitor.nextCheckAt = new Date();
+  }
 
   monitor.set(changes);
   await monitor.save();

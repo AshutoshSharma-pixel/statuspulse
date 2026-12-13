@@ -45,8 +45,8 @@ export default function PublicStatus() {
             <p className="muted">No services are being monitored yet.</p>
           ) : (
             <ul className="plain-list">
-              {page.monitors.map((m) => (
-                <li key={m.name} className="between">
+              {page.monitors.map((m, idx) => (
+                <li key={`${m.name}-${idx}`} className="between">
                   <div>
                     <strong>{m.name}</strong>
                     <div className="muted small">{formatPercent(m.uptime7d)} uptime over 7 days</div>

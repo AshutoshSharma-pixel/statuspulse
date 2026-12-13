@@ -197,3 +197,46 @@ describe('public status page', () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe('editing a monitor', () => {
+  const Monitor = require('../src/models/Monitor');
+  const Incident = require('../src/models/Incident');
+
+  it('reschedules the next check immediately when the interval changes', async () => {
+    const { token } = await registerUser(application);
+    const { body } = await create(token, { intervalSeconds: 600 });
+    // Pretend the monitor was just checked, so its next check is 10 minutes away.
+    await Monitor.updateOne({ _id: body.monitor._id }, { nextCheckAt: new Date(Date.now() + 600000) });
+
+    const res = await request(application)
+      .patch(`/api/monitors/${body.monitor._id}`)
+      .set(bearer(token))
+      .send({ intervalSeconds: 10 });
+    expect(res.status).toBe(200);
+
+    const fresh = await Monitor.findById(body.monitor._id);
+    expect(fresh.nextCheckAt.getTime()).toBeLessThanOrEqual(Date.now());
+  });
+
+  it('closes the open incident when the target URL changes', async () => {
+    const { token, user } = await registerUser(application);
+    const { body } = await create(token);
+    await Incident.create({ monitor: body.monitor._id, user: user._id, cause: 'boom', startedAt: new Date(Date.now() - 5000) });
+
+    await request(application)
+      .patch(`/api/monitors/${body.monitor._id}`)
+      .set(bearer(token))
+      .send({ url: `${target.url}?v=2` });
+
+    expect(await Incident.countDocuments({ monitor: body.monitor._id, status: 'open' })).toBe(0);
+    expect(await Incident.countDocuments({ monitor: body.monitor._id, status: 'resolved' })).toBe(1);
+  });
+
+  it('does not count paused monitors as services up', async () => {
+    const { token } = await registerUser(application);
+    const { body } = await create(token);
+    await request(application).patch(`/api/monitors/${body.monitor._id}`).set(bearer(token)).send({ active: false });
+    const res = await request(application).get('/api/stats/overview').set(bearer(token));
+    expect(res.body.monitors.total).toBe(0);
+  });
+});

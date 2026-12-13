@@ -50,7 +50,7 @@ async function overview(userId) {
   const since30d = new Date(now - 30 * DAY_MS);
 
   const [statusCounts, openIncidents, checks24h, incidents30d] = await Promise.all([
-    Monitor.aggregate([{ $match: { user: uid } }, { $group: { _id: '$status', count: { $sum: 1 } } }]),
+    Monitor.aggregate([{ $match: { user: uid, active: true } }, { $group: { _id: '$status', count: { $sum: 1 } } }]),
     Incident.countDocuments({ user: uid, status: 'open' }),
     Check.aggregate([
       { $match: { user: uid, createdAt: { $gte: since24h } } },
