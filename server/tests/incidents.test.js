@@ -182,7 +182,8 @@ describe('incidents and stats API', () => {
 
   it('computes uptime, open incidents and MTTR in the overview', async () => {
     const { monitor, token } = await makeMonitor({ failureThreshold: 1 });
-    const t = (min) => new Date(Date.now() - 60 * 60 * 1000 + min * 60 * 1000);
+    const base = Date.now() - 60 * 60 * 1000; // fixed once, so timestamps don't drift
+    const t = (min) => new Date(base + min * 60 * 1000);
 
     // 11 checks: 8 pass, 3 fail -> 72.73% uptime
     await recordResult(monitor._id, PASS, t(0));
