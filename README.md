@@ -227,9 +227,32 @@ CI (GitHub Actions) runs the server tests and builds the client on every push.
 
 ## AI development experience (Code0)
 
-I have not yet run the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) on this repository, so I am not claiming any results from it. Once I have, each task will be logged here with what I asked it, how it helped, what I verified myself, and the outcome.
+I ran the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) on the finished StatusPulse repository to test my understanding of the code and look for weak spots. For each task: what I asked, what I checked myself in the code, and the outcome. I did not take its output on trust; I compared it against the source and the tests.
 
-_The detailed log of 3 to 5 Code0 tasks (what I asked, how it helped, what I verified myself, and the outcome) is being added and will be committed shortly._
+### 1. How the scheduler picks monitors
+**Asked:** How does the application decide when a monitor needs to be checked, and how does the scheduler handle multiple monitors?
+**Checked myself:** I read `scheduler.js` and followed how monitors are selected, claimed and sent for checking.
+**Outcome:** It clarified the scheduling flow, in particular how the conditional database update stops two scheduler instances from checking the same monitor.
+
+### 2. Incident lifecycle
+**Asked:** How does a failed check eventually create an incident, and what happens when the monitor starts working again?
+**Checked myself:** I followed the logic in `monitorService.js` and how it uses the `Incident` model.
+**Outcome:** A clearer picture of how consecutive failures open an incident and how the first successful check resolves it.
+
+### 3. URL security
+**Asked:** Are there any security issues in how user-provided URLs are validated and checked?
+**Checked myself:** I reviewed `urlSafety.js` and `checker.js`, especially the validation and redirect handling.
+**Outcome:** It made me examine how private addresses and redirects are handled, and why every redirect destination has to be checked, not only the first URL.
+
+### 4. Impact of changing a monitor's interval
+**Asked:** If a user changes a monitor's checking interval, what other parts of the application could be affected?
+**Checked myself:** I traced how `nextCheckAt` is calculated and updated, and how the scheduler uses it to select monitors.
+**Outcome:** It showed the link between monitor updates and scheduled checks, and why changing an interval must also reset the next check time. I had hit exactly this bug when a monitor edited to 10 seconds kept waiting on its old schedule; it is now fixed with a regression test.
+
+### 5. Edge cases in monitoring and incidents
+**Asked:** Can you review the monitoring and incident-handling logic and identify potential edge cases?
+**Checked myself:** I went through the relevant service files and compared its suggestions against the existing implementation and tests.
+**Outcome:** Another perspective on edge cases in the monitoring flow, and on scenarios that should be covered by automated tests.
 
 ## License
 
